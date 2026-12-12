@@ -357,13 +357,20 @@
               deleteType: 'DELETE',
               thumbnailUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/6c/Iconoir_journal-page.svg',
             };
+            const wantThumbnail = !$scope.options.defaultThumbnail && isImageFilename(storedName);
             if (location > 1) {
               // remote storage - defer URL generation to the batched presign call below
-              pendingPresign.push({ queueElement, location, id, filename: storedName, thumbnailId });
+              pendingPresign.push({
+                queueElement,
+                location,
+                id,
+                filename: storedName,
+                thumbnailId: wantThumbnail ? thumbnailId : undefined,
+              });
             } else {
               // file is stored in MongoDB - the URL is just the route, no presigning required
               queueElement.url = baseUrl;
-              if (!$scope.options.defaultThumbnail && isImageFilename(storedName)) {
+              if (wantThumbnail) {
                 // for MongoDB-stored images we have a dedicated route that streams the thumbnail
                 queueElement.thumbnailUrl = thumbnailId
                   ? '/api/file/' + modelAndLocation + '/' + thumbnailId

@@ -133,8 +133,9 @@ function storeOneFileInMongoDB(
     internalOptions.metadata = options.metadata;
   }
   const stream = gridFSBucket.openUploadStream(options.filename, internalOptions);
-  stream.once("finish", (file: mongodb.GridFSFile) => {
-    callback(null, file);
+  // before v6 the MongoDB driver passed the stored file to this event; since then it is a property of the stream
+  stream.once("finish", (storedFile?: mongodb.GridFSFile) => {
+    callback(null, (stream as any).gridFSFile ?? storedFile);
   });
   stream.on("error", (err: Error) => {
     callback(err);
